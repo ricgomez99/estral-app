@@ -1,5 +1,5 @@
 import { OptionType } from "@/types/picker-types";
-import { Row, Picker, Text, Spacer } from "@expo/ui";
+import { Column, Picker, Text, Spacer } from "@expo/ui";
 import { StyleSheet } from "react-native";
 
 interface ISelectProps {
@@ -20,7 +20,7 @@ export default function Select({
   };
 
   return (
-    <Row alignment="center" spacing={16}>
+    <Column alignment="start" spacing={8}>
       <Text textStyle={styles.label}>{placeholder}</Text>
       <Spacer flexible />
       <Picker
@@ -36,15 +36,14 @@ export default function Select({
             />
           ))}
       </Picker>
-    </Row>
+    </Column>
   );
 }
 
 const styles = StyleSheet.create({
   label: {
     fontSize: 14,
-    fontWeight: "600",
-    color: "#333",
-    marginBottom: 6,
+    fontWeight: "500",
+    color: "#1e1e1e",
   },
 });

@@ -1,20 +1,23 @@
 import { Control, Controller, FieldValues, Path } from "react-hook-form";
 import { View, StyleSheet, Text, Pressable } from "react-native";
-import { Image } from "expo-image";
+import { Image, ImageSource } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import Toast from "react-native-toast-message";
-import { images } from "@/utils/consts";
 import { useState, useEffect } from "react";
+import { resolveAvatarUrl } from "@/helpers/images/getAvatarImage";
 
 interface IControllerProps<T extends FieldValues = FieldValues> {
   control: Control<T>;
   controllerName: Path<T>;
-  labelText: string;
+  labelText?: string;
+  fallbackImage: ImageSource | string | number;
 }
 
 export default function FormImageController<T extends FieldValues>({
   control,
   controllerName,
+  fallbackImage,
+  labelText,
 }: IControllerProps<T>) {
   const [hasPermissions, setPermissions] = useState<boolean | null>(null);
   useEffect(() => {
@@ -23,6 +26,13 @@ export default function FormImageController<T extends FieldValues>({
       setPermissions(res.granted);
     })();
   }, []);
+
+  const toDisplayUri = (value: unknown): string | null => {
+    if (typeof value !== "string" || value === "") return null;
+    if (value.startsWith("file://")) return value;
+
+    return resolveAvatarUrl(value);
+  };
 
   const pickImage = async (formOnChange: (uri: string) => void) => {
     if (!hasPermissions) {
@@ -50,37 +60,44 @@ export default function FormImageController<T extends FieldValues>({
     <Controller
       control={control}
       name={controllerName}
-      render={({ field: { onChange, value } }) => (
-        <View style={styles.container}>
-          <Image
-            source={value ? { uri: value } : images.defaultHorse}
-            style={styles.previewImage}
-            contentFit="cover"
-          />
+      render={({ field: { onChange, value } }) => {
+        const uri = toDisplayUri(value);
+        return (
+          <View style={styles.container}>
+            {labelText && <Text style={styles.labelText}>{labelText}</Text>}
+            <View style={styles.imageSelector}>
+              <Image
+                source={uri ? { uri } : fallbackImage}
+                style={styles.previewImage}
+                contentFit="cover"
+              />
 
-          <Pressable
-            onPressIn={() => pickImage(onChange)}
-            style={styles.button}>
-            <Text style={styles.buttonText}>
-              {value ? "Change Photo" : "Select Photo"}
-            </Text>
-          </Pressable>
-        </View>
-      )}
+              <Pressable
+                onPress={() => pickImage(onChange)}
+                style={styles.button}>
+                <Text style={styles.buttonText}>
+                  {uri ? "Change Photo" : "Select Photo"}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        );
+      }}
     />
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    paddingLeft: 20,
-
-    flexDirection: "row",
-    width: "100%",
-    height: "auto",
+    flexDirection: "column",
     justifyContent: "flex-start",
-    gap: 12,
+    gap: 20,
+  },
+
+  imageSelector: {
+    flexDirection: "row",
     alignItems: "center",
+    gap: 12,
   },
 
   previewImage: {
@@ -89,11 +106,17 @@ const styles = StyleSheet.create({
     borderRadius: 40,
   },
 
+  labelText: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#1e1e1e",
+  },
+
   button: {
     backgroundColor: "#81b0ff",
     paddingVertical: 10,
-    paddingHorizontal: 10,
+    paddingHorizontal: 20,
     borderRadius: 8,
   },
-  buttonText: { color: "#fff", fontWeight: "bold" },
+  buttonText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
 });

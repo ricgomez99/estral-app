@@ -1,7 +1,11 @@
 import { OptionType } from "@/types/picker-types";
 import { TabProps, DrawerScreenProps } from "@/types/tabs-types";
 import { ReproductiveMilestone } from "@/types/reproductive-calculation-types";
-import { SignInErrorKind, SignUpErrorKind } from "@/types/auth-types";
+import {
+  SignInErrorKind,
+  SignUpErrorKind,
+  SignUpRole,
+} from "@/types/auth-types";
 
 const VIEW_TABS: TabProps[] = [
   {
@@ -85,6 +89,7 @@ const cancelEventOptions: OptionType[] = [
 
 const images = {
   defaultHorse: require("../../assets/default-horse.jpg"),
+  defaultVet: require("../../assets/default-vet.jpg"),
   googleLogo: require("../../assets/google.png"),
 };
 
@@ -202,7 +207,7 @@ const REPRODUCTIVE_MILESTONES_NEXT_OESTRUS: ReproductiveMilestone = {
   },
 };
 
-const SIGN_UP_ROLES = ["vet"] as const;
+const SIGN_UP_ROLES = ["vet", "ranch_owner"] as const;
 
 const SIGNIN_ERROR_MESSAGES: Record<SignInErrorKind, string> = {
   invalid_credentials: "Incorrect Email or Password",
@@ -264,6 +269,23 @@ const ONBOARDING_ERROR_MESSAGES: Record<string, string> = {
   already_onboarded: "Your profile has been completed already.",
 };
 
+const ROLE_LABELS: Record<SignUpRole, string> = {
+  vet: "I'm a veterinarian",
+  ranch_owner: "I'm a ranch owner",
+};
+
+const ROLE_OPTIONS = SIGN_UP_ROLES.map((role) => ({
+  label: ROLE_LABELS[role],
+  value: role,
+}));
+
+const MAX_SPECIALTIES = 3;
+
+const TOTAL_STEPS_BY_ROLE: Record<SignUpRole, number> = {
+  vet: 2,
+  ranch_owner: 2,
+};
+
 export {
   VIEW_TABS,
   DRAWER_SCREENS,
@@ -272,8 +294,11 @@ export {
   REPRODUCTIVE_MILESTONES_RECEPTOR_TRANSFER,
   REPRODUCTIVE_MILESTONES_NEXT_OESTRUS,
   REPRODUCTION_TYPES,
+  ROLE_LABELS,
+  ROLE_OPTIONS,
   BREEDS,
   MIXES,
+  MAX_SPECIALTIES,
   SIGNIN_ERROR_MESSAGES,
   SIGN_UP_ERROR_MESSAGES,
   SIGN_UP_ROLES,
@@ -283,6 +308,7 @@ export {
   ONBOARDING_ERROR_MESSAGES,
   sexOptions,
   typeOptions,
+  TOTAL_STEPS_BY_ROLE,
   medicationOptions,
   cancelEventOptions,
   conditionOptions,

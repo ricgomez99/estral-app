@@ -4,7 +4,7 @@ import { supabase } from "@/lib";
 export async function setUserAvatar(
   localUri: string,
   userId: string,
-  previousPath?: string | null,
+  previousAvatar?: string | null,
 ): Promise<string> {
   const jpegUri = await normalizeToJpeg(localUri, 512);
   const buffer = await (await fetch(jpegUri)).arrayBuffer();
@@ -30,8 +30,12 @@ export async function setUserAvatar(
     throw updateError;
   }
 
-  if (previousPath && !previousPath.startsWith("http")) {
-    await supabase.storage.from("avatars").remove([previousPath]);
+  if (previousAvatar && !previousAvatar.startsWith("http")) {
+    try {
+      await supabase.storage.from("avatars").remove([previousAvatar]);
+    } catch (error) {
+      console.error("[setUserAvatar] could not remove previous avatar:", error);
+    }
   }
 
   return path;

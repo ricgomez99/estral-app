@@ -55,7 +55,7 @@ export default function RegularInput<T extends FieldValues = FieldValues>({
 const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: "column",
-    gap: 5,
+    gap: 8,
   },
   inputLabelText: {
     fontSize: 14,

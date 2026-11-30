@@ -11,7 +11,12 @@ import {
 import { IAnimal } from "@/types/mock-types";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { sexOptions, typeOptions, conditionOptions } from "@/utils/consts";
+import {
+  sexOptions,
+  typeOptions,
+  conditionOptions,
+  images,
+} from "@/utils/consts";
 import useOptimisticCreate from "@/hooks/useOptimisticCreate";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
@@ -55,6 +60,8 @@ export default function CreateAnimalForm() {
   const [sexValue, conditionValue] = watch(["sex", "condition"]);
 
   const { session } = useAuthStore();
+
+  const fallbackImage = images.defaultHorse;
 
   useEffect(() => {
     if (sexValue !== "Female") {
@@ -233,6 +240,7 @@ export default function CreateAnimalForm() {
           control={control}
           controllerName="image"
           labelText="Animal Photo"
+          fallbackImage={fallbackImage}
         />
       </RNHostView>
 

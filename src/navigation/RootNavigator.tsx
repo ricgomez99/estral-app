@@ -3,9 +3,18 @@ import { Stack } from "expo-router";
 import SpinLoader from "@/components/shared/SpinLoader";
 import { useAuthStore } from "@/stores";
 import { useInitNotifications, useSyncPushToken } from "@/hooks/notifications";
+import LoadProfileErrorScreen from "@/screens/Errors/LoadProfileError";
 
 export default function RootNavigator() {
-  const { session, initialize, isLoading, profile } = useAuthStore();
+  const {
+    session,
+    initialize,
+    isLoading,
+    profile,
+    profileError,
+    refreshProfile,
+    signOut,
+  } = useAuthStore();
 
   useEffect(() => {
     initialize();
@@ -14,12 +23,25 @@ export default function RootNavigator() {
   useInitNotifications();
   useSyncPushToken();
 
-  if (isLoading) {
+  const isAuthenticated = !!session;
+
+  const pendingProfile = isAuthenticated && !profile;
+
+  if (isLoading || pendingProfile) {
     return <SpinLoader />;
   }
 
-  const isAuthenticated = !!session;
-  const isOnboarded = profile?.is_onboarded ?? false;
+  if (isAuthenticated && !profile && profileError && !isLoading) {
+    return (
+      <LoadProfileErrorScreen
+        message={profileError}
+        onRetry={refreshProfile}
+        onSignOut={signOut}
+      />
+    );
+  }
+
+  const isOnboarded = profile?.is_onboarded === true;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -30,11 +52,11 @@ export default function RootNavigator() {
 
       {/* Onboarding */}
       <Stack.Protected guard={isAuthenticated && !isOnboarded}>
-        <Stack.Screen name="(onboarding)" />
+        <Stack.Screen name="onboarding" />
       </Stack.Protected>
 
       {/* Login */}
-      <Stack.Protected guard={!isAuthenticated || !isOnboarded}>
+      <Stack.Protected guard={!isAuthenticated}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
     </Stack>
