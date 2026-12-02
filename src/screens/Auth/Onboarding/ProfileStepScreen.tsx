@@ -4,11 +4,10 @@ import OnboardingShell from "@/components/Auth/OnboardingPage/OnboardingShell";
 import RegularInput from "@/components/Auth/Inputs/RegularInput";
 import ErrorText from "@/components/Auth/ErrorText";
 import FormFooter from "@/components/Auth/OnboardingPage/FormFooter";
-import Select from "@/components/shared/Select";
 import { ROLE_OPTIONS, images } from "@/utils/consts";
 import { FormImageController } from "@/components/shared/Controllers";
 import { View, StyleSheet } from "react-native";
-import { Host } from "@expo/ui";
+import NativePicker from "@/components/shared/NativePicker";
 
 export default function ProfileStepScreen() {
   const { control, submit, isSubmitting, errors, totalSteps } =
@@ -36,14 +35,12 @@ export default function ProfileStepScreen() {
           render={({ field: { value, onChange }, fieldState: { error } }) => {
             return (
               <View style={styles.rolesContainer}>
-                <Host matchContents={true}>
-                  <Select
-                    value={value}
-                    onChange={onChange}
-                    placeholder="Role"
-                    options={ROLE_OPTIONS}
-                  />
-                </Host>
+                <NativePicker
+                  value={value}
+                  onChange={onChange}
+                  label="Role"
+                  options={ROLE_OPTIONS}
+                />
                 {error && <ErrorText errorMessage={error.message} />}
               </View>
             );

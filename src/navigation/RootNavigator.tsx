@@ -4,6 +4,7 @@ import SpinLoader from "@/components/shared/SpinLoader";
 import { useAuthStore } from "@/stores";
 import { useInitNotifications, useSyncPushToken } from "@/hooks/notifications";
 import LoadProfileErrorScreen from "@/screens/Errors/LoadProfileError";
+import { useMediaLibraryPermission } from "@/hooks/useMediaLibraryPermission";
 
 export default function RootNavigator() {
   const {
@@ -22,6 +23,7 @@ export default function RootNavigator() {
 
   useInitNotifications();
   useSyncPushToken();
+  useMediaLibraryPermission({ requestOnMount: false });
 
   const isAuthenticated = !!session;
 

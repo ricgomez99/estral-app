@@ -3,8 +3,9 @@ import { View, StyleSheet, Text, Pressable } from "react-native";
 import { Image, ImageSource } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import Toast from "react-native-toast-message";
-import { useState, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { resolveAvatarUrl } from "@/helpers/images/getAvatarImage";
+import { useMediaLibraryPermission } from "@/hooks/useMediaLibraryPermission";
 
 interface IControllerProps<T extends FieldValues = FieldValues> {
   control: Control<T>;
@@ -20,41 +21,41 @@ export default function FormImageController<T extends FieldValues>({
   labelText,
 }: IControllerProps<T>) {
   const [hasPermissions, setPermissions] = useState<boolean | null>(null);
-  useEffect(() => {
-    (async () => {
-      const res = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      setPermissions(res.granted);
-    })();
-  }, []);
+  const { ensurePermission } = useMediaLibraryPermission();
 
-  const toDisplayUri = (value: unknown): string | null => {
+  const toDisplayUri = useCallback((value: unknown): string | null => {
     if (typeof value !== "string" || value === "") return null;
     if (value.startsWith("file://")) return value;
 
     return resolveAvatarUrl(value);
-  };
+  }, []);
 
-  const pickImage = async (formOnChange: (uri: string) => void) => {
-    if (!hasPermissions) {
-      Toast.show({
-        type: "info",
-        text1: "Permissions are required to access gallery",
-        position: "top",
+  const pickImage = useCallback(
+    async (formOnChange: (uri: string) => void) => {
+      const hasPermissions = await ensurePermission();
+
+      if (!hasPermissions) {
+        Toast.show({
+          type: "info",
+          text1: "Permissions are required to access gallery",
+          position: "top",
+        });
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.7,
       });
-      return;
-    }
 
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    });
-
-    if (!result.canceled && result.assets?.length) {
-      formOnChange(result.assets[0].uri);
-    }
-  };
+      if (!result.canceled && result.assets?.length) {
+        formOnChange(result.assets[0].uri);
+      }
+    },
+    [ensurePermission],
+  );
 
   return (
     <Controller
@@ -70,6 +71,8 @@ export default function FormImageController<T extends FieldValues>({
                 source={uri ? { uri } : fallbackImage}
                 style={styles.previewImage}
                 contentFit="cover"
+                cachePolicy="memory-disk"
+                transition={150}
               />
 
               <Pressable

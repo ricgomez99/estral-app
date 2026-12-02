@@ -91,7 +91,7 @@ const images = {
   defaultHorse: require("../../assets/default-horse.jpg"),
   defaultVet: require("../../assets/default-vet.jpg"),
   googleLogo: require("../../assets/google.png"),
-};
+} as const;
 
 const BREEDS = [
   "Colombian Criollo Horse (CCC)",
