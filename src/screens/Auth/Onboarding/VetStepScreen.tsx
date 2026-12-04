@@ -4,14 +4,15 @@ import RegularInput from "@/components/Auth/Inputs/RegularInput";
 import { Controller } from "react-hook-form";
 import MultiSelect from "@/components/shared/MultiSelect";
 import { VET_SPECIALTIES_OPTIONS } from "@/utils/consts";
-import { View } from "react-native";
+import { View, StyleSheet } from "react-native";
 import ErrorText from "@/components/Auth/ErrorText";
+import FormFooter from "@/components/Auth/OnboardingPage/FormFooter";
 
 export default function VetStepScreen() {
-  const TITLE = "";
-  const SUBTITLE = "";
+  const TITLE = "We're almost done!";
+  const SUBTITLE = "Please indicate the following data";
 
-  const { totalSteps, control } = useVetStep();
+  const { totalSteps, control, errors, isSubmitting, submit } = useVetStep();
 
   return (
     <OnboardingShell
@@ -19,30 +20,46 @@ export default function VetStepScreen() {
       subtitle={SUBTITLE}
       step={2}
       totalSteps={totalSteps}>
-      <RegularInput
-        control={control}
-        controllerName="license_number"
-        label="License Number"
-        placeHolder="aabb1334"
-        type="text"
-      />
-      <Controller
-        control={control}
-        name="specialties"
-        render={({ field: { value, onChange }, fieldState: { error } }) => {
-          return (
-            <View>
-              <MultiSelect
-                options={VET_SPECIALTIES_OPTIONS}
-                value={value}
-                onChange={onChange}
-                label="Specialties"
-              />
-              {error && <ErrorText errorMessage={error.message} />}
-            </View>
-          );
-        }}
+      <View style={styles.inputsContainer}>
+        <RegularInput
+          control={control}
+          controllerName="license_number"
+          label="License Number"
+          placeHolder="aabb1334"
+          type="text"
+        />
+        <Controller
+          control={control}
+          name="specialties"
+          render={({ field: { value, onChange }, fieldState: { error } }) => {
+            return (
+              <>
+                <MultiSelect
+                  options={VET_SPECIALTIES_OPTIONS}
+                  value={value}
+                  onChange={onChange}
+                  label="Specialties"
+                />
+                {error && <ErrorText errorMessage={error.message} />}
+              </>
+            );
+          }}
+        />
+      </View>
+
+      {errors.root && <ErrorText errorMessage={errors.root.message} />}
+      <FormFooter
+        shouldDisable={isSubmitting}
+        onSubmit={submit}
+        buttonText="Done"
       />
     </OnboardingShell>
   );
 }
+
+const styles = StyleSheet.create({
+  inputsContainer: {
+    gap: 20,
+    marginVertical: 40,
+  },
+});

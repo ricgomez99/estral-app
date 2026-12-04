@@ -3,7 +3,7 @@ import { View, StyleSheet, Text, Pressable } from "react-native";
 import { Image, ImageSource } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import Toast from "react-native-toast-message";
-import { useState, useCallback } from "react";
+import { useCallback } from "react";
 import { resolveAvatarUrl } from "@/helpers/images/getAvatarImage";
 import { useMediaLibraryPermission } from "@/hooks/useMediaLibraryPermission";
 
@@ -20,7 +20,6 @@ export default function FormImageController<T extends FieldValues>({
   fallbackImage,
   labelText,
 }: IControllerProps<T>) {
-  const [hasPermissions, setPermissions] = useState<boolean | null>(null);
   const { ensurePermission } = useMediaLibraryPermission();
 
   const toDisplayUri = useCallback((value: unknown): string | null => {

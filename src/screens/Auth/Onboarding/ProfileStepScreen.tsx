@@ -69,7 +69,6 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
   },
   rolesContainer: {
-    flex: 1,
     marginVertical: 16,
     gap: 8,
   },

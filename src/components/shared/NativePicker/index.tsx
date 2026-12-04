@@ -44,7 +44,6 @@ export default function NativePicker({
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     flexDirection: "column",
     justifyContent: "flex-start",
     gap: 8,

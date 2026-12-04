@@ -1,5 +1,4 @@
-import { KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
-import { ScrollView } from "react-native-gesture-handler";
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 import FormHeader from "../../FormHeader";
 import StepIndicator from "@/components/shared/StepIndicator";
 
@@ -22,14 +21,11 @@ export default function OnboardingShell({
     <KeyboardAvoidingView
       style={styles.flex}
       behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled">
+      <View style={styles.content}>
         <StepIndicator step={step} totalSteps={totalSteps} />
         <FormHeader headerTitle={title} headerSubtitle={subtitle} />
-
         {children}
-      </ScrollView>
+      </View>
     </KeyboardAvoidingView>
   );
 }
@@ -37,11 +33,12 @@ export default function OnboardingShell({
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
+    paddingHorizontal: 24,
+    paddingTop: 20,
   },
 
   content: {
     flexGrow: 1,
-    padding: 24,
     gap: 16,
   },
 });

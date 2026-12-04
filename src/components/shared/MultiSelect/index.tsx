@@ -1,8 +1,19 @@
 import { OptionType } from "@/types/picker-types";
-import { useCallback, useMemo, useState, useDeferredValue } from "react";
+import {
+  useCallback,
+  useMemo,
+  useState,
+  useDeferredValue,
+  useRef,
+} from "react";
 import { StyleSheet, View, Text, Pressable } from "react-native";
 import filter from "lodash/filter";
-import { FlatList, TextInput } from "react-native-gesture-handler";
+import Dialog from "../Dialog";
+import {
+  BottomSheetFlatList,
+  BottomSheetModal,
+  BottomSheetTextInput,
+} from "@gorhom/bottom-sheet";
 
 interface IProps {
   options: OptionType[];
@@ -17,13 +28,16 @@ export default function MultiSelect({
   value,
   onChange,
 }: IProps) {
-  const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [selectedOption, setSelectedOption] = useState(value || []);
+  const selectedOption = value;
   const deferredValue = useDeferredValue(search);
 
+  const sheetRef = useRef<BottomSheetModal>(null);
+  const handleCloseSheet = () => sheetRef.current?.close();
+
   const toggleDropdown = () => {
-    setIsOpen((prev) => !prev);
+    sheetRef.current?.present();
+    setSearch("");
   };
 
   const handleSearchChange = useCallback((text: string) => {
@@ -32,108 +46,112 @@ export default function MultiSelect({
 
   const handleOptionSelect = useCallback(
     (optionValue: string) => {
-      let updatedOptions = [];
+      const exists = selectedOption.includes(optionValue);
+      const updatedOptions = exists
+        ? selectedOption.filter((item) => item !== optionValue)
+        : [...selectedOption, optionValue];
 
-      if (!selectedOption.includes(optionValue)) {
-        updatedOptions = [...selectedOption, optionValue];
-      } else {
-        updatedOptions = selectedOption.filter((item) => item !== optionValue);
-      }
-
-      setSelectedOption(updatedOptions);
       onChange(updatedOptions);
     },
     [onChange, selectedOption],
   );
 
   const filteredOptions = useMemo(() => {
-    if (!options) return [];
+    if (!options.length) return [];
 
     const cleanedValue = deferredValue.trim().toLowerCase();
 
     if (!cleanedValue) return options;
 
     return filter(options, (option: OptionType) =>
-      option.label.includes(cleanedValue),
+      option.label.toLowerCase().includes(cleanedValue),
     );
   }, [deferredValue, options]);
+
+  const selectedLabels = useMemo(() => {
+    if (!selectedOption.length) return "Select options";
+    const map = new Map(options.map((opt) => [String(opt.value), opt.label]));
+    return selectedOption.map((v) => map.get(v) ?? v).join(", ");
+  }, [options, selectedOption]);
+
+  const renderItem = useCallback(
+    ({ item }: { item: OptionType }) => {
+      const optionVal = String(item.value);
+      const isSelected = selectedOption.includes(optionVal);
+
+      return (
+        <Pressable
+          style={styles.option}
+          onPress={() => handleOptionSelect(String(item.value))}>
+          <Text
+            style={[styles.optionText, isSelected && styles.selectedOption]}>
+            {item.label}
+          </Text>
+        </Pressable>
+      );
+    },
+    [handleOptionSelect, selectedOption],
+  );
 
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
       <Pressable style={styles.selectContainer} onPress={toggleDropdown}>
-        <Text style={styles.selectedValues}>
-          {selectedOption.length > 0
-            ? selectedOption.join(", ")
-            : "Select options"}
-        </Text>
+        <Text style={styles.selectedValues}>{selectedLabels}</Text>
       </Pressable>
 
-      {isOpen && (
-        <View style={styles.dropdown}>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search..."
-            value={search}
-            onChangeText={handleSearchChange}
-          />
-          <FlatList
-            data={filteredOptions}
-            keyExtractor={(item) => String(item.value)}
-            renderItem={({ item }) => (
-              <Pressable
-                style={styles.option}
-                onPress={() => handleOptionSelect(String(item.value))}>
-                <Text
-                  style={[
-                    styles.optionText,
-                    selectedOption.includes(String(item.value)) &&
-                      styles.selectedOption,
-                  ]}>
-                  {item.label}
-                </Text>
-              </Pressable>
-            )}
-          />
-        </View>
-      )}
+      <Dialog ref={sheetRef} onClose={handleCloseSheet}>
+        <BottomSheetTextInput
+          style={styles.searchInput}
+          placeholder="Search..."
+          value={search}
+          onChangeText={handleSearchChange}
+          autoCorrect={false}
+        />
+        <BottomSheetFlatList
+          data={filteredOptions}
+          keyExtractor={(i) => String(i.value)}
+          renderItem={renderItem}
+        />
+      </Dialog>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    margin: 10,
-    width: 328,
-  },
+  container: {},
   label: {
-    fontSize: 16,
-    marginBottom: 5,
-    color: "#333",
+    fontSize: 14,
+    marginBottom: 8,
+    fontWeight: "500",
+    color: "#1e1e1e",
   },
   selectContainer: {
     borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 5,
-    padding: 10,
-    backgroundColor: "#fff",
+    borderColor: "#e1e1e1",
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 12,
+    backgroundColor: "#f9f9f9",
   },
   selectedValues: {
     fontSize: 14,
-    color: "#555",
+    color: "#1e1e1e",
   },
   dropdown: {
     marginTop: 5,
-    borderWidth: 1,
-    borderColor: "#ccc",
     borderRadius: 5,
     backgroundColor: "#fff",
-    maxHeight: 200,
   },
   searchInput: {
-    padding: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
+    paddingHorizontal: 10,
+    paddingVertical: 12,
+    backgroundColor: "#eee9e8ea",
+    borderRadius: 8,
+    marginHorizontal: 8,
+    marginTop: 8,
+    marginBottom: 10,
+    fontSize: 15,
   },
   option: {
     padding: 10,
@@ -142,10 +160,11 @@ const styles = StyleSheet.create({
   },
   optionText: {
     fontSize: 14,
-    color: "#333",
+    color: "#1f1f1f",
+    fontWeight: "500",
   },
   selectedOption: {
-    fontWeight: "bold",
+    fontWeight: "600",
     color: "#007bff",
   },
 });

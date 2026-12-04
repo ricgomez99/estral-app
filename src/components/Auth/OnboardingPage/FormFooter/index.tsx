@@ -3,16 +3,21 @@ import { View, StyleSheet, Text, Pressable } from "react-native";
 interface IProps {
   shouldDisable: boolean;
   onSubmit: () => void;
+  buttonText?: string;
 }
 
-export default function FormFooter({ shouldDisable, onSubmit }: IProps) {
+export default function FormFooter({
+  shouldDisable,
+  onSubmit,
+  buttonText = "Continue",
+}: IProps) {
   return (
     <View style={styles.container}>
       <Pressable
         style={styles.signInButton}
         disabled={shouldDisable}
         onPress={onSubmit}>
-        <Text style={styles.signInButtonText}>Continue</Text>
+        <Text style={styles.signInButtonText}>{buttonText}</Text>
       </Pressable>
     </View>
   );
@@ -21,6 +26,7 @@ export default function FormFooter({ shouldDisable, onSubmit }: IProps) {
 const styles = StyleSheet.create({
   container: {
     gap: 14,
+    marginBottom: 16,
   },
   signInButton: {
     backgroundColor: "#3A86FF",
