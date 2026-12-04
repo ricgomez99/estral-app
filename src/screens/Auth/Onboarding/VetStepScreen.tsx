@@ -24,8 +24,8 @@ export default function VetStepScreen() {
         <RegularInput
           control={control}
           controllerName="license_number"
-          label="License Number"
-          placeHolder="aabb1334"
+          label="Your License Number"
+          placeHolder="TP 123"
           type="text"
         />
         <Controller
@@ -38,7 +38,7 @@ export default function VetStepScreen() {
                   options={VET_SPECIALTIES_OPTIONS}
                   value={value}
                   onChange={onChange}
-                  label="Specialties"
+                  label="Your Specialties"
                 />
                 {error && <ErrorText errorMessage={error.message} />}
               </>

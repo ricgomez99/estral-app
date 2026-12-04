@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "expo-router";
+import { Href, useRouter } from "expo-router";
 import {
   profileStepSchema,
   ProfileStepInput,
@@ -8,14 +8,20 @@ import {
 } from "@/lib/zod-schemas/onboardingSchema";
 import { useOnboardingStore } from "@/stores/useOnboardingStore";
 import { TOTAL_STEPS_BY_ROLE } from "@/utils/consts";
+import Toast from "react-native-toast-message";
 
 export function useProfileStep() {
   const router = useRouter();
   const setProfile = useOnboardingStore((s) => s.setProfile);
 
+  const NEXT_STEP_BY_ROLE: Partial<Record<ProfileStepOutput["role"], Href>> = {
+    vet: "/onboarding/vet",
+    // ranch_owner: '/onboarding/ranch'
+  };
+
   const form = useForm<ProfileStepInput, unknown, ProfileStepOutput>({
     resolver: zodResolver(profileStepSchema),
-    defaultValues: { role: undefined, phone_number: "" },
+    defaultValues: { role: "vet", phone_number: "", image: "" },
     mode: "onTouched",
   });
 
@@ -24,7 +30,19 @@ export function useProfileStep() {
 
   const submit = form.handleSubmit((values) => {
     setProfile(values);
-    if (values.role === "vet") router.push("/onboarding/vet");
+    const nextRoute = NEXT_STEP_BY_ROLE[values.role];
+
+    if (nextRoute) {
+      router.push(nextRoute);
+      return;
+    }
+
+    Toast.show({
+      type: "info",
+      text1: "Soon",
+      text2: "The flow for this role will be complete.",
+      position: "top",
+    });
   });
 
   return {

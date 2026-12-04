@@ -1,6 +1,5 @@
-import { VetStepScreen } from "@/screens/Auth/Onboarding";
+import { LoginScreen } from "@/screens/Auth";
 
 export default function Login() {
-  // return <LoginScreen />;
-  return <VetStepScreen />;
+  return <LoginScreen />;
 }
