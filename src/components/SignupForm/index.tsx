@@ -1,4 +1,4 @@
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
 import RegularInput from "../Auth/Inputs/RegularInput";
 import PasswordInput from "../Auth/Inputs/Password";
 import { useForm } from "react-hook-form";
@@ -16,6 +16,8 @@ import { useRouter } from "expo-router";
 import { SignUpError } from "@/helpers/customErrorClasses/signup-error";
 import { SIGN_UP_ERROR_MESSAGES } from "@/utils/consts";
 import { AuthService } from "@/services/auth/auth-service";
+import { ScrollView } from "react-native-gesture-handler";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function SignupForm() {
   const {
@@ -23,7 +25,7 @@ export default function SignupForm() {
     handleSubmit,
     clearErrors,
     setError,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isLoading },
   } = useForm<RegisterInput, unknown, RegisterOutput>({
     resolver: zodResolver(registerSchema),
     defaultValues: undefined,
@@ -33,6 +35,7 @@ export default function SignupForm() {
   const { replace } = useRouter();
   const HEADER_TITLE = "Create account";
   const HEADER_SUBTITLE = "Start managing your horse's\n estrus cycles now!";
+  const insets = useSafeAreaInsets();
 
   const submit = async (data: RegisterOutput) => {
     clearErrors("root");
@@ -64,50 +67,68 @@ export default function SignupForm() {
   };
 
   return (
-    <View style={styles.formContainer}>
-      <FormHeader headerTitle={HEADER_TITLE} headerSubtitle={HEADER_SUBTITLE} />
-      <View style={styles.formInputsContainer}>
-        <RegularInput
-          control={control}
-          controllerName="full_name"
-          label="Name"
-          type="text"
-          placeHolder="John Doe"
+    <KeyboardAvoidingView
+      style={styles.formContainer}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingBottom: Math.max(insets.bottom, 24) + 24,
+        }}
+        showsVerticalScrollIndicator={false}>
+        <FormHeader
+          headerTitle={HEADER_TITLE}
+          headerSubtitle={HEADER_SUBTITLE}
         />
-        <RegularInput
-          control={control}
-          controllerName="email"
-          label="Email"
-          type="email"
-          placeHolder="example@gmail.com"
+        <View style={styles.formInputsContainer}>
+          <RegularInput
+            control={control}
+            controllerName="full_name"
+            label="Name"
+            type="text"
+            placeHolder="John Doe"
+          />
+          <RegularInput
+            control={control}
+            controllerName="email"
+            label="Email"
+            type="email"
+            placeHolder="example@gmail.com"
+          />
+          <PasswordInput
+            control={control}
+            controllerName="password"
+            label="Create Password"
+          />
+        </View>
+        {errors.root && <ErrorText errorMessage={errors.root.message} />}
+        <FormFooter
+          shouldDisable={isSubmitting}
+          onSubmit={handleSubmit(submit)}
         />
-        <PasswordInput
-          control={control}
-          controllerName="password"
-          label="Create Password"
+        <HeadToLink
+          mainText="Already have an account ?"
+          linkText="Log in"
+          linkUrl="login"
+          alignment="center"
         />
-      </View>
-      {errors.root && <ErrorText errorMessage={errors.root.message} />}
-      <FormFooter
-        shouldDisable={isSubmitting}
-        onSubmit={handleSubmit(submit)}
-      />
-      <HeadToLink
-        mainText="Already have an account ?"
-        linkText="Log in"
-        linkUrl="login"
-        alignment="center"
-      />
-    </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
+
   formContainer: {
     flex: 1,
     gap: 20,
   },
   formInputsContainer: {
     gap: 20,
+    marginVertical: 40,
   },
 });
