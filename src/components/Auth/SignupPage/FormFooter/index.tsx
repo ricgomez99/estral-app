@@ -21,5 +21,6 @@ export default function FormFooter({ shouldDisable, onSubmit }: IProps) {
 const styles = StyleSheet.create({
   container: {
     gap: 14,
+    marginVertical: 16,
   },
 });
