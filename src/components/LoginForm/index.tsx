@@ -64,7 +64,8 @@ export default function LoginForm() {
         contentContainerStyle={{
           flexGrow: 1,
           paddingBottom: Math.max(insets.bottom, 24) + 24,
-        }}>
+        }}
+        showsVerticalScrollIndicator={false}>
         <FormHeader
           headerTitle={HEADER_TITLE}
           headerSubtitle={HEADER_SUBTITTLE}
