@@ -19,6 +19,7 @@ export const useAuthStore = create<IAuthState>((set, get) => ({
   ranchDetails: null,
   role: null,
   isLoading: true,
+  profileError: null,
 
   initialize: async () => {
     if (hasInitializedAuthListener) return;
@@ -88,7 +89,12 @@ const syncUserData = async (
     try {
       const state = get();
       const hasData = state.profile !== null;
-      if (!hasData) set({ isLoading: true });
+
+      set(
+        hasData
+          ? { profileError: null }
+          : { isLoading: true, profileError: null },
+      );
 
       const { data: sessionData, error: sessionError } =
         await supabase.auth.getSession();
@@ -116,6 +122,7 @@ const syncUserData = async (
         vetDetails,
         ranchDetails,
         isLoading: false,
+        profileError: null,
       });
     } catch (error: unknown) {
       console.error("syncUserData error:", error);
@@ -123,6 +130,14 @@ const syncUserData = async (
       if (err.code === "PGRST303" || err.message?.includes("JWT expired")) {
         await supabase.auth.signOut();
         clearStore(set);
+      } else if (requestId === currentRequestId) {
+        set({
+          session,
+          user: session.user,
+          isLoading: false,
+          profileError:
+            get().profile === null ? "We couldn't load your profile." : null,
+        });
       } else {
         set({ isLoading: false });
       }
@@ -143,5 +158,6 @@ const clearStore = (set: SetType) => {
     ranchDetails: null,
     role: null,
     isLoading: false,
+    profileError: null,
   });
 };

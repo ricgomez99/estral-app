@@ -29,6 +29,7 @@ import {
 } from "@/utils/mocks";
 
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
+import * as Linking from "expo-linking";
 
 export interface IFullUserData {
   profile: IProfile | null;
@@ -193,10 +194,11 @@ export const AuthService = {
   },
 
   async signUp(email: string, password: string, fullName: string) {
+    const redirect = Linking.createURL("/");
     const { data, error } = await supabase.auth.signUp({
       email: email,
       password: password,
-      options: { data: { full_name: fullName } },
+      options: { data: { full_name: fullName }, emailRedirectTo: redirect },
     });
 
     if (error) {

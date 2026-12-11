@@ -3,6 +3,7 @@ import { VET_SPECIALTIES } from "@/utils/consts";
 import { licenseNumberSchema, phoneSchema, roleSchema } from "../fieldsSchemas";
 
 export const profileStepSchema = z.object({
+  image: z.string().optional(),
   role: roleSchema,
   phone_number: phoneSchema,
 });

@@ -1,29 +1,35 @@
-import { Modal } from "react-native";
+import { RefObject, useCallback, useMemo } from "react";
+import {
+  BottomSheetBackdrop,
+  BottomSheetBackdropProps,
+  BottomSheetModal,
+} from "@gorhom/bottom-sheet";
 
 interface IModalProps {
   children: React.ReactNode;
-  visible: boolean;
-  onClose: () => void;
-  style: ModalStyles;
+  ref?: RefObject<BottomSheetModal | null>;
+  onClose: () => void | undefined;
 }
 
-type ModalStyles = "fullScreen" | "pageSheet" | "formSheet" | "overFullScreen";
-
-export default function Dialog({
-  children,
-  visible,
-  onClose,
-  style,
-}: IModalProps) {
+export default function Dialog({ children, ref }: IModalProps) {
+  const snapPoints = useMemo(() => ["25%", "50%", "75%"], []);
+  const renderBackdrop = useCallback(
+    (props: BottomSheetBackdropProps) => (
+      <BottomSheetBackdrop
+        appearsOnIndex={2}
+        disappearsOnIndex={0}
+        {...props}
+      />
+    ),
+    [],
+  );
   return (
-    <Modal
-      transparent={false}
-      visible={visible}
-      animationType="slide"
-      presentationStyle={style}
-      onRequestClose={onClose}
-      allowSwipeDismissal={true}>
+    <BottomSheetModal
+      ref={ref}
+      snapPoints={snapPoints}
+      enablePanDownToClose={true}
+      backdropComponent={renderBackdrop}>
       {children}
-    </Modal>
+    </BottomSheetModal>
   );
 }

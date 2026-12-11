@@ -1,4 +1,5 @@
-import { View, Pressable, StyleSheet, Text } from "react-native";
+import { View, StyleSheet } from "react-native";
+import SubmitButton from "../../SubmitButton";
 
 interface IProps {
   shouldDisable: boolean;
@@ -8,13 +9,11 @@ interface IProps {
 export default function FormFooter({ shouldDisable, onSubmit }: IProps) {
   return (
     <View style={styles.container}>
-      <Pressable
-        testID="submit-btn"
-        style={styles.signUpButton}
-        disabled={shouldDisable}
-        onPress={onSubmit}>
-        <Text style={styles.signUpButtonText}>Create account</Text>
-      </Pressable>
+      <SubmitButton
+        shouldDisable={shouldDisable}
+        onSubmit={onSubmit}
+        title="Create Account"
+      />
     </View>
   );
 }
@@ -22,19 +21,6 @@ export default function FormFooter({ shouldDisable, onSubmit }: IProps) {
 const styles = StyleSheet.create({
   container: {
     gap: 14,
-  },
-
-  signUpButton: {
-    backgroundColor: "#3A86FF",
-    paddingHorizontal: 12,
-    paddingVertical: 16,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 8,
-  },
-  signUpButtonText: {
-    color: "#f9f9f9",
-    fontSize: 16,
-    fontWeight: "600",
+    marginVertical: 16,
   },
 });

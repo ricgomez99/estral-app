@@ -1,4 +1,4 @@
-import { VET_SPECIALTIES } from "@/utils/consts";
+import { SIGN_UP_ROLES, VET_SPECIALTIES } from "@/utils/consts";
 import { Session, User } from "@supabase/supabase-js";
 
 export type UserRole = "vet" | "ranch_owner" | "admin";
@@ -10,7 +10,7 @@ export interface IProfile {
   updated_at: string;
   full_name: string | null;
   avatar_url: string | null;
-  role: UserRole;
+  role: UserRole | null;
   phone_number: string | null;
   email_address: string | null;
   is_onboarded: boolean;
@@ -48,10 +48,11 @@ export interface IAuthState {
   session: Session | null;
   user: User | null;
   profile: IProfile | null;
-  vetDetails: IVetDetailsRaw | null;
+  vetDetails: IVetDetails | null;
   ranchDetails: IRanchDetails | null;
   role: UserRole | null;
   isLoading: boolean;
+  profileError: string | null;
   initialize: () => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -62,6 +63,8 @@ export interface IAppleSignInParams {
   authorizationCode: string;
   nonce: string;
 }
+
+export type SignUpRole = (typeof SIGN_UP_ROLES)[number];
 
 export type SignInErrorKind =
   | "invalid_credentials"

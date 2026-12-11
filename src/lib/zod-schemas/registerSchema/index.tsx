@@ -1,6 +1,7 @@
 import z from "zod";
 import { emailSchema, fullNameSchema, passwordSchema } from "../fieldsSchemas";
 
+// Registration Only
 const registerSchema = z.object({
   full_name: fullNameSchema,
   email: emailSchema,
