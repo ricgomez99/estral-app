@@ -9,11 +9,16 @@ import { IAnimal } from "@/types/mock-types";
 import EmptyList from "@/components/shared/EmptyList";
 import SpinLoader from "@/components/shared/SpinLoader";
 import useRawAnimalsData from "@/hooks/useRawAnimalsData";
+import { useAuthStore } from "@/stores";
 
 export default function Ranges() {
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
-  const { animals, isLoading, isRefetching, refetch } = useRawAnimalsData();
+  const { user } = useAuthStore();
+  const userId = user && user.id;
+  const { animals, isLoading, isRefetching, refetch } = useRawAnimalsData(
+    String(userId),
+  );
 
   const filteredData = useMemo(() => {
     if (!animals) return [];
@@ -54,7 +59,7 @@ export default function Ranges() {
           refreshing={isRefetching}
           onRefresh={refetch}
           contentContainerStyle={{ flexGrow: 1 }}
-          ListEmptyComponent={<EmptyList notFoundItems="Animals" />}
+          ListEmptyComponent={<EmptyList notFoundItems="Ranges" />}
           removeClippedSubviews={true}
         />
       </ListContainer>

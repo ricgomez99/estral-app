@@ -5,6 +5,7 @@ import useRawEventsData from "@/hooks/useRawEventsData";
 import { ICalendarPeriod, MarkedDate } from "@/types/calendar-types";
 import EventsListItem from "../EventsListItem";
 import AgendaListHeader from "../AgendaListHeader";
+import EmptyList from "../shared/EmptyList";
 
 export default function EventsCalendar() {
   const { events, isLoading } = useRawEventsData();
@@ -94,6 +95,7 @@ export default function EventsCalendar() {
         initialNumToRender={6}
         maxToRenderPerBatch={5}
         windowSize={5}
+        ListEmptyComponent={<EmptyList notFoundItems="Incomming Events" />}
       />
     </CalendarProvider>
   );

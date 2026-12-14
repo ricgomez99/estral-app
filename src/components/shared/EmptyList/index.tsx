@@ -7,7 +7,7 @@ interface IProps {
 export default function EmptyList({ notFoundItems }: IProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>`${notFoundItems} not found`</Text>
+      <Text style={styles.text}>{`No ${notFoundItems} Found`}</Text>
     </View>
   );
 }
