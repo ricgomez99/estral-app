@@ -1,10 +1,11 @@
 import { IAnimal, IReproductiveEvent } from "@/types/mock-types";
 import { supabase } from "../supabase";
 
-const getAnimals = async () => {
+const getAnimals = async (userId: string) => {
   const { data: animals, error } = await supabase
     .from("animals")
     .select(`*, events:reproductive_events(*)`)
+    .eq("owner_id", userId)
     .order("created_at", { ascending: false });
 
   if (error) {

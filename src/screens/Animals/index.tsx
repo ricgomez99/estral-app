@@ -11,12 +11,18 @@ import SpinLoader from "@/components/shared/SpinLoader";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AnimalsListCard from "@/components/AnimalsListCard";
+import { useAuthStore } from "@/stores";
 
 export default function Animals() {
   const [query, setQuery] = useState("");
   const deferredValue = useDeferredValue(query);
   const router = useRouter();
-  const { animals, isLoading, isRefetching, refetch } = useRawAnimalsData();
+
+  const { user } = useAuthStore();
+  const userId = user && user.id;
+  const { animals, isLoading, isRefetching, refetch } = useRawAnimalsData(
+    String(userId),
+  );
 
   const filteredData = useMemo(() => {
     if (!animals) return [];
